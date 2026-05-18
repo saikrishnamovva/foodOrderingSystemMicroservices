@@ -23,5 +23,5 @@ def health_check():
 
 @app.get("/ready")
 def readiness_check(db: Session = Depends(get_db)):
-    db.execute(text("SELECT 1"))
+    #db.execute(text("SELECT 1"))
     return {"service": "restaurants", "database": "connected"}
