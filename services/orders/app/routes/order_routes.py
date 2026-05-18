@@ -35,7 +35,7 @@ def get_my_orders_route(
     skip: int = 0,
     limit: int = 10,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: CurrentUser = Depends(get_current_user),
 
 ):
     return get_my_orders(db, current_user, skip, limit)
