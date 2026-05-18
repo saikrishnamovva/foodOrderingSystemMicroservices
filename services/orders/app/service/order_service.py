@@ -172,4 +172,19 @@ def update_order_status(
 # )
     return order
 
+def internal_update_order_status(
+    db: Session,
+    order_id: int,
+    status: str,
+):
+    order = db.query(Order).filter(Order.id == order_id).first()
 
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+
+    order.status = status
+
+    db.commit()
+    db.refresh(order)
+
+    return order

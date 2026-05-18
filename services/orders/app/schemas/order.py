@@ -54,3 +54,7 @@ class OrderResponse(BaseModel):
 
 class OrderStatusUpdate(BaseModel):
     status: OrderStatus
+
+
+class InternalOrderStatusUpdate(BaseModel):
+    status: str

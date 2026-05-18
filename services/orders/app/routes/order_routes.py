@@ -14,6 +14,8 @@ from ..service.order_service import (
     update_order_status,
 )
 
+from ..schemas.order import InternalOrderStatusUpdate
+from ..service.order_service import internal_update_order_status
 
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
@@ -59,3 +61,15 @@ def update_status_route(
     current_user: CurrentUser = Depends(get_current_user),
 ):
     return update_order_status(db, order_id, status_data.status, current_user)
+
+@router.patch("/internal/orders/{order_id}/status")
+def internal_update_status_route(
+    order_id: int,
+    status_data: InternalOrderStatusUpdate,
+    db: Session = Depends(get_db),
+):
+    return internal_update_order_status(
+        db,
+        order_id,
+        status_data.status,
+    )
