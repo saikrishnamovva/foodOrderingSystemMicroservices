@@ -1,6 +1,8 @@
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
+from decimal import Decimal
+
 from ..models.menu_item import MenuItem
 from ..schemas.menu_item import MenuItemCreate, MenuItemUpdate
 from ..models.restaurant import Restaurant
@@ -91,3 +93,52 @@ def delete_menu_item(db: Session, menu_item_id: int, current_user: CurrentUser):
     db.commit()
 
     return {"message": "Menu item deleted successfully"}
+
+
+
+def validate_menu_items(db: Session, validation_data):
+    total_amount = Decimal("0.00")
+    validated_items = []
+
+    if not validation_data.items:
+        raise HTTPException(status_code=400, detail="Order must contain at least one item")
+
+    for item in validation_data.items:
+        if item.quantity <= 0:
+            raise HTTPException(status_code=400, detail="Quantity must be greater than zero")
+
+        menu_item = (
+            db.query(MenuItem)
+            .filter(
+                MenuItem.id == item.menu_item_id,
+                MenuItem.is_available == True,
+            )
+            .first()
+        )
+
+        if not menu_item:
+            raise HTTPException(status_code=404, detail="Menu item not found")
+
+        if menu_item.restaurant_id != validation_data.restaurant_id:
+            raise HTTPException(
+                status_code=400,
+                detail="All items must belong to the same restaurant",
+            )
+
+        subtotal = menu_item.price * item.quantity
+        total_amount += subtotal
+
+        validated_items.append(
+            {
+                "menu_item_id": menu_item.id,
+                "quantity": item.quantity,
+                "unit_price": menu_item.price,
+                "subtotal": subtotal,
+            }
+        )
+
+    return {
+        "valid": True,
+        "total_amount": total_amount,
+        "items": validated_items,
+    }

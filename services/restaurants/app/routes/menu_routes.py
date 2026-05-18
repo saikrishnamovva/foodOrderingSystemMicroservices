@@ -6,12 +6,15 @@ from ..schemas.menu_item import (
     MenuItemCreate,
     MenuItemResponse,
     MenuItemUpdate,
+    MenuValidationRequest,
+    MenuValidationResponse,
 )
 from ..service.menu_service import (
     create_menu_item,
     delete_menu_item,
     get_menu_items,
     update_menu_item,
+    validate_menu_items,
 )
 from ..core.auth import CurrentUser, get_current_user
 
@@ -62,3 +65,14 @@ def delete_menu_item_route(
     current_user: CurrentUser = Depends(get_current_user),
 ):
     return delete_menu_item(db, menu_item_id, current_user)
+
+
+@router.post(
+    "/internal/menu-items/validate",
+    response_model=MenuValidationResponse,
+)
+def validate_menu_items_route(
+    validation_data: MenuValidationRequest,
+    db: Session = Depends(get_db),
+):
+    return validate_menu_items(db, validation_data)

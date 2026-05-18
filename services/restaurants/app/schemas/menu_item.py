@@ -27,3 +27,30 @@ class MenuItemResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+
+################################
+
+
+class MenuValidationItemRequest(BaseModel):
+    menu_item_id: int
+    quantity: int
+
+
+class MenuValidationRequest(BaseModel):
+    restaurant_id: int
+    items: list[MenuValidationItemRequest]
+
+
+class MenuValidationItemResponse(BaseModel):
+    menu_item_id: int
+    quantity: int
+    unit_price: Decimal
+    subtotal: Decimal
+
+
+class MenuValidationResponse(BaseModel):
+    valid: bool
+    total_amount: Decimal
+    items: list[MenuValidationItemResponse]
