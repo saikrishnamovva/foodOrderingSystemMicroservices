@@ -16,11 +16,15 @@ from sqlalchemy.orm import joinedload
 
 from shared.enums import OrderStatus, UserRole, NotificationType
 
+from ..core.config import settings
 #from ..core.logging import logger
 
 def create_order(db: Session, order_data: OrderCreate, current_user: CurrentUser):
 
-    restaurant_service_url = "http://127.0.0.1:8002/internal/menu-items/validate"
+    restaurant_service_url = (
+    f"{settings.RESTAURANTS_SERVICE_URL}"
+    "/internal/menu-items/validate"
+    )
 
     payload = {
         "restaurant_id": order_data.restaurant_id,

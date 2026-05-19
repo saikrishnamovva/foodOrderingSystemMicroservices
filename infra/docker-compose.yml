@@ -1,0 +1,94 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: food_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init-multiple-dbs.sh
+
+  users:
+    build:
+      context: ../services/users
+    container_name: users
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/users_db
+      SECRET_KEY: change-this-later
+      ACCESS_TOKEN_EXPIRE_MINUTES: 60
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8001
+    depends_on:
+      - postgres
+
+  restaurants:
+    build:
+      context: ../services/restaurants
+    container_name: restaurants
+    ports:
+      - "8002:8002"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/restaurants_db
+      SECRET_KEY: change-this-later
+      ACCESS_TOKEN_EXPIRE_MINUTES: 60
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8002
+    depends_on:
+      - postgres
+
+  orders:
+    build:
+      context: ../services/orders
+    container_name: orders
+    ports:
+      - "8003:8003"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/orders_db
+      SECRET_KEY: change-this-later
+      ACCESS_TOKEN_EXPIRE_MINUTES: 60
+      RESTAURANTS_SERVICE_URL: http://restaurants:8002
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8003
+    depends_on:
+      - postgres
+      - restaurants
+
+  payments:
+    build:
+      context: ../services/payments
+    container_name: payments
+    ports:
+      - "8004:8004"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/payments_db
+      SECRET_KEY: change-this-later
+      ACCESS_TOKEN_EXPIRE_MINUTES: 60
+      ORDERS_SERVICE_URL: http://orders:8003
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8004
+    depends_on:
+      - postgres
+      - orders
+
+  gateway:
+    build:
+      context: ../api-gateway
+    container_name: gateway
+    ports:
+      - "8000:8000"
+    environment:
+      USERS_SERVICE_URL: http://users:8001
+      RESTAURANTS_SERVICE_URL: http://restaurants:8002
+      ORDERS_SERVICE_URL: http://orders:8003
+      PAYMENTS_SERVICE_URL: http://payments:8004
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    depends_on:
+      - users
+      - restaurants
+      - orders
+      - payments
+
+volumes:
+  postgres_data:

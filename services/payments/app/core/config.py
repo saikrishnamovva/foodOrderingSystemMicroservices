@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     ALGORITHM: str
+    ORDERS_SERVICE_URL: str
     class Config:
         env_file = ENV_FILE
 

@@ -12,6 +12,8 @@ from ..schemas.payment import PaymentCreate
 from ..core.auth import CurrentUser, get_current_user
 from shared.enums import PaymentStatus, OrderStatus
 
+from ..core.config import settings
+
 #from app.core.logging import logger
 
 def process_payment(
@@ -61,8 +63,8 @@ def process_payment(
     )
 
     order_service_url = (
-        f"http://127.0.0.1:8003/internal/orders/"
-        f"{payment_data.order_id}/status"
+    f"{settings.ORDERS_SERVICE_URL}"
+    f"/internal/orders/{payment_data.order_id}/status"
     )
 
     try:
