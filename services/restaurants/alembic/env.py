@@ -5,9 +5,9 @@ from sqlalchemy import pool
 
 from alembic import context
 
-from services.restaurants.app.core.database import Base
-from services.restaurants.app.models.restaurant import Restaurant
-from services.restaurants.app.models.menu_item import MenuItem
+from app.core.database import Base
+from app.models.restaurant import Restaurant
+from app.models.menu_item import MenuItem
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config

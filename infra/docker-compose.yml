@@ -4,7 +4,7 @@ services:
     container_name: food_postgres
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: password
       POSTGRES_DB: postgres
     ports:
       - "5432:5432"
@@ -14,42 +14,48 @@ services:
 
   users:
     build:
-      context: ../services/users
+      context: ..
+      dockerfile: services/users/Dockerfile
     container_name: users
     ports:
       - "8001:8001"
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/users_db
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/users_db
       SECRET_KEY: change-this-later
       ACCESS_TOKEN_EXPIRE_MINUTES: 60
+      ALGORITHM: HS256
     command: uvicorn app.main:app --host 0.0.0.0 --port 8001
     depends_on:
       - postgres
 
   restaurants:
     build:
-      context: ../services/restaurants
+      context: ..
+      dockerfile: services/restaurants/Dockerfile
     container_name: restaurants
     ports:
       - "8002:8002"
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/restaurants_db
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/restaurants_db
       SECRET_KEY: change-this-later
       ACCESS_TOKEN_EXPIRE_MINUTES: 60
+      ALGORITHM: HS256
     command: uvicorn app.main:app --host 0.0.0.0 --port 8002
     depends_on:
       - postgres
 
   orders:
     build:
-      context: ../services/orders
+      context: ..
+      dockerfile: services/orders/Dockerfile
     container_name: orders
     ports:
       - "8003:8003"
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/orders_db
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/orders_db
       SECRET_KEY: change-this-later
       ACCESS_TOKEN_EXPIRE_MINUTES: 60
+      ALGORITHM: HS256
       RESTAURANTS_SERVICE_URL: http://restaurants:8002
     command: uvicorn app.main:app --host 0.0.0.0 --port 8003
     depends_on:
@@ -58,19 +64,38 @@ services:
 
   payments:
     build:
-      context: ../services/payments
+      context: ..
+      dockerfile: services/payments/Dockerfile
     container_name: payments
     ports:
       - "8004:8004"
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/payments_db
+      DATABASE_URL: postgresql://postgres:password@postgres:5432/payments_db
       SECRET_KEY: change-this-later
       ACCESS_TOKEN_EXPIRE_MINUTES: 60
+      ALGORITHM: HS256
       ORDERS_SERVICE_URL: http://orders:8003
     command: uvicorn app.main:app --host 0.0.0.0 --port 8004
     depends_on:
       - postgres
       - orders
+
+  notifications:
+    build:
+      context: ..
+      dockerfile: services/notifications/Dockerfile
+    container_name: notifications
+    ports:
+      - "8005:8005"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/notifications_db
+      SECRET_KEY: change-this-later
+      ACCESS_TOKEN_EXPIRE_MINUTES: 60
+      ALGORITHM: HS256
+      RESTAURANTS_SERVICE_URL: http://restaurants:8005
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8005
+    depends_on:
+      - postgres
 
   gateway:
     build:
@@ -83,12 +108,14 @@ services:
       RESTAURANTS_SERVICE_URL: http://restaurants:8002
       ORDERS_SERVICE_URL: http://orders:8003
       PAYMENTS_SERVICE_URL: http://payments:8004
+      NOTIFICATIONS_SERVICE_URL: http://notifications:8005
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
     depends_on:
       - users
       - restaurants
       - orders
       - payments
+
 
 volumes:
   postgres_data:

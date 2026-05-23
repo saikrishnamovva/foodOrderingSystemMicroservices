@@ -6,8 +6,8 @@ from sqlalchemy import pool
 from alembic import context
 
 
-from services.orders.app.core.database import Base
-from services.orders.app.models.order import Order, OrderItem
+from app.core.database import Base
+from app.models.order import Order, OrderItem
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config

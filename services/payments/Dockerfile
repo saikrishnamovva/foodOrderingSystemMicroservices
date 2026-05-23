@@ -6,6 +6,10 @@ COPY requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app ./app
+COPY services/payments/app ./app
+COPY shared ./shared
+
+COPY services/payments/alembic.ini .
+COPY services/payments/alembic ./alembic
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0"]
